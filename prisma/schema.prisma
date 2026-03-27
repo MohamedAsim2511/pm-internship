@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int        @id @default(autoincrement())
+  email     String     @unique
+  name      String?
+  password  String?
+  image     String?
+  createdAt DateTime   @default(now())
+  accounts  Account[]
+  sessions  Session[]
+  profile   Profile?
+  resumes   Resume[]
+  results   Result[]
+  progress  Progress[]
+}
+
+model Profile {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @unique
+  user      User     @relation(fields: [userId], references: [id])
+  cgpa      Float?
+  location  String?
+  state     String?
+  branch    String?
+  college   String?
+  year      String?
+  sectors   Json?
+  interests String?  @db.Text
+  skills    Json?
+  linkedin  String?
+  locPref   String?
+  updatedAt DateTime @updatedAt
+}
+
+model Resume {
+  id            Int      @id @default(autoincrement())
+  userId        Int
+  user          User     @relation(fields: [userId], references: [id])
+  extractedText String   @db.LongText
+  fileName      String?
+  uploadedAt    DateTime @default(now())
+}
+
+model Result {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  user            User     @relation(fields: [userId], references: [id])
+  recommendations Json
+  missingSkills   Json
+  roadmap         Json
+  matchScores     Json
+  strengths       Json
+  generatedAt     DateTime @default(now())
+}
+
+model Progress {
+  id        Int      @id @default(autoincrement())
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  skillName String
+  courseUrl  String   @db.VarChar(500)
+  platform  String?
+  completed Boolean  @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  id                Int     @id @default(autoincrement())
+  userId            Int
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  user              User    @relation(fields: [userId], references: [id])
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           Int      @id @default(autoincrement())
+  sessionToken String   @unique
+  userId       Int
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
